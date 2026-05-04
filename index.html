@@ -2,494 +2,394 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
-    <title>Global Mass Vehicle Number Generator · No Duplicates Ever</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vehicle Number Generator · Supabase</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <style>
-        * {
-            box-sizing: border-box;
-            font-family: system-ui, 'Segoe UI', 'Roboto', 'Inter', monospace;
-        }
-
+        * { box-sizing: border-box; font-family: system-ui; }
         body {
-            background: linear-gradient(145deg, #e9eef3 0%, #dce3ec 100%);
+            background: linear-gradient(145deg, #0f172a 0%, #1e293b 100%);
             min-height: 100vh;
             display: flex;
             justify-content: center;
             align-items: center;
-            margin: 0;
             padding: 20px;
+            margin: 0;
         }
-
         .card {
-            background: rgba(255, 255, 255, 0.96);
-            max-width: 900px;
+            background: white;
+            max-width: 950px;
             width: 100%;
-            border-radius: 2rem;
-            box-shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.35);
+            border-radius: 1.5rem;
+            box-shadow: 0 25px 45px -12px rgba(0,0,0,0.4);
             overflow: hidden;
         }
-
         .header {
-            background: #0b2b3f;
-            padding: 1.6rem 2rem;
+            background: linear-gradient(135deg, #0b2b3f 0%, #1a4b6e 100%);
+            padding: 1.5rem 2rem;
             color: white;
         }
-
-        .header h1 {
-            font-size: 1.8rem;
-            margin: 0 0 0.3rem 0;
-        }
-
-        .form-panel {
-            padding: 2rem;
-            background: #ffffff;
-        }
-
-        .input-group {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 1.5rem;
-            margin-bottom: 1.8rem;
-        }
-
-        .field {
-            flex: 1;
-            min-width: 180px;
-        }
-
-        .field label {
-            display: block;
-            font-weight: 600;
-            font-size: 0.8rem;
-            text-transform: uppercase;
-            color: #2c5a6e;
-            margin-bottom: 0.5rem;
-        }
-
+        .header h1 { margin: 0 0 0.3rem; font-size: 1.6rem; }
+        .header p { opacity: 0.85; font-family: monospace; }
+        .form-panel { padding: 2rem; background: #fff; }
+        .input-group { display: flex; gap: 1.5rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+        .field { flex: 1; min-width: 180px; }
+        .field label { display: block; font-weight: 700; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 1px; color: #2c5a6e; margin-bottom: 0.5rem; }
         .field input {
             width: 100%;
-            padding: 0.85rem 1rem;
-            font-size: 1rem;
+            padding: 0.8rem 1rem;
             border: 2px solid #e2e8f0;
-            border-radius: 1.2rem;
-            font-family: monospace;
+            border-radius: 1rem;
+            font-family: 'Courier New', monospace;
+            font-size: 1rem;
+            font-weight: 600;
         }
-
+        .field input:focus { border-color: #1f6e8c; outline: none; }
+        .info-banner {
+            background: #e6f7ff;
+            padding: 0.8rem 1rem;
+            border-radius: 1rem;
+            margin: 1rem 0;
+            font-size: 0.85rem;
+            border-left: 4px solid #1f6e8c;
+        }
         .generate-btn {
-            background: #1f6e8c;
-            border: none;
+            background: linear-gradient(135deg, #1f6e8c 0%, #0e4b63 100%);
             width: 100%;
             padding: 1rem;
-            font-size: 1.1rem;
-            font-weight: 700;
-            color: white;
+            border: none;
             border-radius: 2rem;
+            color: white;
+            font-weight: 700;
+            font-size: 1rem;
             cursor: pointer;
-            transition: 0.2s;
+            transition: transform 0.1s;
         }
-
-        .generate-btn:hover {
-            background: #0e4b63;
-            transform: scale(0.98);
-        }
-
+        .generate-btn:hover { transform: scale(0.98); }
+        .generate-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
         .status-area {
-            padding: 0.5rem 2rem;
+            padding: 0.7rem 2rem;
             background: #fef9e3;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
             font-size: 0.85rem;
-            display: flex;
-            justify-content: space-between;
-            flex-wrap: wrap;
+            border-top: 1px solid #f1e5c2;
+            border-bottom: 1px solid #f1e5c2;
         }
-
-        .preview-section {
-            padding: 1.5rem 2rem 2rem 2rem;
-            background: #fafcff;
+        .badge {
+            background: #1f6e8c15;
+            padding: 0.25rem 1rem;
+            border-radius: 30px;
+            font-weight: 600;
+            color: #1f6e8c;
         }
-
-        .preview-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: baseline;
-            flex-wrap: wrap;
-            margin-bottom: 1rem;
-        }
-
+        .preview-section { padding: 1.5rem 2rem 2rem; background: #f8fafc; }
+        .preview-header { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; margin-bottom: 1rem; }
         .export-btn {
             background: #2c553f;
             border: none;
-            padding: 0.55rem 1.3rem;
+            padding: 0.5rem 1.2rem;
             border-radius: 2rem;
             color: white;
             font-weight: 600;
             cursor: pointer;
         }
-
-        .export-btn:disabled {
-            background: #b9cdc1;
-            cursor: not-allowed;
-        }
-
+        .export-btn:disabled { background: #b9cdc1; cursor: not-allowed; }
         .result-list {
             background: #0f1722;
-            color: #e2e8f0;
-            font-family: monospace;
-            font-size: 0.8rem;
+            color: #a5f3c3;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85rem;
             padding: 1rem;
-            border-radius: 1.2rem;
-            max-height: 340px;
+            border-radius: 1rem;
+            max-height: 360px;
             overflow-y: auto;
+            border: 1px solid #334155;
         }
-
-        .line-item {
-            border-bottom: 1px solid #2a3b44;
-            padding: 0.3rem 0;
-        }
-
-        .empty-message {
-            color: #94a3b8;
-            text-align: center;
-            padding: 2rem;
-            font-style: italic;
-        }
-        
+        .line-item { border-bottom: 1px solid #1e2a3a; padding: 0.35rem 0.3rem; }
+        .empty-message { color: #94a3b8; text-align: center; padding: 2rem; font-style: italic; }
         .loader {
             display: inline-block;
-            width: 20px;
-            height: 20px;
-            border: 3px solid #f3f3f3;
-            border-top: 3px solid #3498db;
+            width: 16px;
+            height: 16px;
+            border: 2px solid #cbd5e1;
+            border-top: 2px solid #1f6e8c;
             border-radius: 50%;
-            animation: spin 1s linear infinite;
-            margin-right: 10px;
+            animation: spin 0.6s linear infinite;
+            margin-right: 6px;
             vertical-align: middle;
         }
-        
-        @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .error-box {
+            background: #fee2e2;
+            color: #dc2626;
+            padding: 0.75rem;
+            border-radius: 0.75rem;
+            margin-top: 1rem;
+            font-size: 0.85rem;
+            border-left: 3px solid #dc2626;
         }
-        
-        footer {
-            font-size: 0.7rem;
-            text-align: center;
-            padding: 1rem;
-            color: #5d737e;
-            background: #f1f5f9;
-        }
+        footer { font-size: 0.7rem; text-align: center; padding: 1rem; background: #f1f5f9; color: #475569; }
     </style>
 </head>
 <body>
 <div class="card">
     <div class="header">
-        <h1>🌍 GLOBAL MASS VEHICLE NUMBER GENERATOR</h1>
-        <p>state + city code & unique serial · never repeats across any device or session</p>
+        <h1>🚛 GLOBAL VEHICLE NUMBER GENERATOR</h1>
+        <p>Supabase backend · unlimited requests · zero duplicates across all users & devices</p>
     </div>
 
     <div class="form-panel">
         <div class="input-group">
             <div class="field">
-                <label>🏢 STATE AND CITY CODE (e.g., UP12)</label>
+                <label>🏢 STATE + CITY CODE</label>
                 <input type="text" id="prefixInput" placeholder="Example: UP12, MH04" value="UP12">
             </div>
             <div class="field">
                 <label>🔢 QUANTITY TO GENERATE</label>
-                <input type="number" id="quantityInput" min="1" max="1000" value="10" step="1">
+                <input type="number" id="quantityInput" min="1" max="1500" value="12" step="1">
             </div>
         </div>
-        <div class="info-note" style="background:#e8f0fe; padding:0.7rem; border-radius:1rem; margin-bottom:1rem;">
-            ✅ <strong>Global Uniqueness Active:</strong> Every number generated is permanently stored in a central database. No one, anywhere, will ever get a duplicate. Total possible plates: <strong>6,760,000</strong>
+        <div class="info-banner">
+            ✅ <strong>Global Uniqueness:</strong> Every number is stored in cloud database. Never repeats across any session, device or person.<br>
+            📊 Total possible plates: <strong>6,760,000</strong> (AA0000 → ZZ9999) per state code.
         </div>
-        <button id="generateBtn" class="generate-btn">🚀 GENERATE UNIQUE VEHICLE NUMBERS (GLOBAL DATABASE)</button>
+        <button id="generateBtn" class="generate-btn" disabled>⏳ CONNECTING TO DATABASE...</button>
+        <div id="errorPanel"></div>
     </div>
 
-    <div id="statusMessage" class="status-area">
-        <span>⚙️ Ready — connected to global database</span>
-        <span class="badge" id="remainingBadge">checking available numbers...</span>
+    <div class="status-area">
+        <span id="statusText">🟡 Initializing...</span>
+        <span class="badge" id="remainingBadge">--</span>
     </div>
 
     <div class="preview-section">
         <div class="preview-header">
             <h3>📋 GENERATED VEHICLE NUMBERS (globally unique)</h3>
-            <button id="exportTxtBtn" class="export-btn" disabled>📁 EXPORT AS .TXT</button>
+            <button id="exportBtn" class="export-btn" disabled>💾 EXPORT .TXT</button>
         </div>
         <div id="resultContainer" class="result-list">
-            <div class="empty-message">No numbers generated yet.</div>
+            <div class="empty-message">✨ Enter state/city code & quantity, then click generate.<br>Numbers will be unique worldwide.</div>
         </div>
     </div>
     <footer>
-        🔐 Every number is permanently logged. Across all users, sessions and devices — no duplicates ever.
+        🔐 Powered by Supabase · unlimited requests · no duplicate numbers ever
     </footer>
 </div>
 
 <script>
-    // --------------------------------------------------------------
-    // CONFIGURATION: YOUR SHEET.BEST API ENDPOINT
-    // --------------------------------------------------------------
-    const API_ENDPOINT = 'https://api.sheetbest.com/sheets/684ffc19-e162-438d-807e-3fc970efd5a1';
-    
-    // --------------------------------------------------------------
-    // GLOBAL VARIABLES
-    // --------------------------------------------------------------
-    let currentGeneratedArray = [];
-    let lastPrefixUsed = "";
-    let globalUsedNumbersSet = new Set(); // Stores all used suffixes (like "AA1234") from DB
-    let isGenerating = false;
-
-    // DOM Elements
-    const prefixInput = document.getElementById('prefixInput');
-    const quantityInput = document.getElementById('quantityInput');
-    const generateBtn = document.getElementById('generateBtn');
-    const exportBtn = document.getElementById('exportTxtBtn');
-    const resultContainer = document.getElementById('resultContainer');
-    const statusSpan = document.querySelector('#statusMessage span:first-child');
-    const remainingBadge = document.getElementById('remainingBadge');
-
-    // --------------------------------------------------------------
-    // HELPER: Generate all possible letter pairs (AA..ZZ)
-    // --------------------------------------------------------------
-    function generateAllTwoLetterCombinations() {
-        const letters = [];
-        const A_CODE = 'A'.charCodeAt(0);
-        const Z_CODE = 'Z'.charCodeAt(0);
-        for (let i = A_CODE; i <= Z_CODE; i++) {
-            for (let j = A_CODE; j <= Z_CODE; j++) {
-                letters.push(String.fromCharCode(i) + String.fromCharCode(j));
+    (function() {
+        // Supabase configuration
+        const SUPABASE_URL = 'https://zlhvgdlkaffqlnhcecnn.supabase.co';
+        const SUPABASE_KEY = 'sb_publishable_BfnJl81oJS-A4ojR46RdnA_wUWyYhF9';
+        const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        
+        // DOM elements
+        const prefixInput = document.getElementById('prefixInput');
+        const quantityInput = document.getElementById('quantityInput');
+        const generateBtn = document.getElementById('generateBtn');
+        const exportBtn = document.getElementById('exportBtn');
+        const resultContainer = document.getElementById('resultContainer');
+        const statusText = document.getElementById('statusText');
+        const remainingBadge = document.getElementById('remainingBadge');
+        const errorPanel = document.getElementById('errorPanel');
+        
+        let currentNumbers = [];
+        
+        // Generate all AA..ZZ combinations
+        const letterPairs = [];
+        for (let i = 65; i <= 90; i++) {
+            for (let j = 65; j <= 90; j++) {
+                letterPairs.push(String.fromCharCode(i) + String.fromCharCode(j));
             }
         }
-        return letters;
-    }
-    const allLetterPairs = generateAllTwoLetterCombinations(); // 676
-    const numericSuffixes = Array.from({length: 10000}, (_, i) => i.toString().padStart(4, '0'));
-    const TOTAL_POSSIBLE = allLetterPairs.length * numericSuffixes.length; // 6,760,000
-
-    // --------------------------------------------------------------
-    // FETCH ALL EXISTING NUMBERS FROM GLOBAL DATABASE
-    // --------------------------------------------------------------
-    async function fetchGlobalDatabase() {
-        statusSpan.innerHTML = '<span class="loader"></span> Syncing with global database...';
-        try {
-            const response = await fetch(API_ENDPOINT);
-            if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
-            const data = await response.json();
-            
-            // Sheet.best returns an array of objects: [{"generated_numbers": "UP12AA0001"}, ...]
-            const usedFullNumbers = data.map(row => row.generated_numbers).filter(val => val && val.trim() !== "");
-            
-            // Extract only the suffix part (e.g., "AA0001") from full numbers like "UP12AA0001"
-            // But note: Different prefixes can share same suffix! We must track suffix uniqueness separately.
-            // Actually we want to avoid duplicate FULL numbers. But for generation efficiency, we track used suffixes per prefix? 
-            // Wait — The requirement: No duplicate FULL vehicle numbers globally. 
-            // However, different states can have same suffix (e.g., UP12AA0001 and MH04AA0001 are different). 
-            // So we must store the entire number. But to generate new ones, we need to check existing full numbers.
-            // Let's store full numbers in a Set.
-            const usedFullSet = new Set(usedFullNumbers);
-            
-            // For quick generation check, we'll use this set directly.
-            return usedFullSet;
-        } catch (error) {
-            console.error("Failed to fetch database:", error);
-            statusSpan.innerHTML = "⚠️ Error connecting to global database. Check API or internet.";
-            return new Set();
+        const numericParts = Array.from({length: 10000}, (_, i) => i.toString().padStart(4, '0'));
+        const TOTAL_POSSIBLE = letterPairs.length * numericParts.length;
+        
+        function showError(msg) {
+            errorPanel.innerHTML = `<div class="error-box">❌ ${msg}</div>`;
+            setTimeout(() => { errorPanel.innerHTML = ''; }, 5000);
         }
-    }
-
-    // --------------------------------------------------------------
-    // SAVE NEW NUMBERS TO GLOBAL DATABASE (batch POST)
-    // --------------------------------------------------------------
-    async function saveNewNumbersToDatabase(newNumbersArray) {
-        if (!newNumbersArray.length) return true;
-        // Format data for Sheet.best: each object has key "generated_numbers"
-        const payload = newNumbersArray.map(num => ({ generated_numbers: num }));
-        try {
-            const response = await fetch(API_ENDPOINT, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(payload)
-            });
-            if (!response.ok) throw new Error(`Save failed: ${response.status}`);
+        
+        async function updateRemainingCount() {
+            const prefix = prefixInput.value.trim().toUpperCase();
+            if (!prefix) {
+                remainingBadge.textContent = 'enter prefix';
+                return;
+            }
+            
+            try {
+                const { count, error } = await supabaseClient
+                    .from('vehicle_numbers')
+                    .select('*', { count: 'exact', head: true })
+                    .ilike('number', `${prefix}%`);
+                
+                if (error) throw error;
+                const used = count || 0;
+                const remaining = TOTAL_POSSIBLE - used;
+                remainingBadge.innerHTML = `${remaining.toLocaleString()} left for "${prefix}"`;
+                return remaining;
+            } catch (err) {
+                console.error('Count error:', err);
+                remainingBadge.innerHTML = 'error - check console';
+                return 0;
+            }
+        }
+        
+        async function getAllExistingNumbers() {
+            const { data, error } = await supabaseClient
+                .from('vehicle_numbers')
+                .select('number');
+            
+            if (error) throw error;
+            return new Set(data.map(row => row.number));
+        }
+        
+        async function saveNumbers(numberArray) {
+            const records = numberArray.map(num => ({ number: num }));
+            const { error } = await supabaseClient
+                .from('vehicle_numbers')
+                .insert(records);
+            
+            if (error) throw error;
             return true;
-        } catch (error) {
-            console.error("Failed to save to database:", error);
-            statusSpan.innerHTML = "❌ Database save error! Numbers were generated but NOT permanently saved. They may repeat in future.";
-            return false;
         }
-    }
-
-    // --------------------------------------------------------------
-    // GENERATE UNIQUE SUFFIXES (AA0000) avoiding existing full numbers
-    // --------------------------------------------------------------
-    async function generateUniqueSuffixes(prefix, quantity, existingFullSet) {
-        const generatedFullNumbers = [];
-        const attemptedSuffixes = new Set(); // To avoid duplicates within this batch
         
-        // We'll generate random suffixes and check both existing DB and current batch.
-        const maxAttempts = quantity * 20;
-        let attempts = 0;
-        
-        while (generatedFullNumbers.length < quantity && attempts < maxAttempts) {
-            const letterIdx = Math.floor(Math.random() * allLetterPairs.length);
-            const numIdx = Math.floor(Math.random() * numericSuffixes.length);
-            const suffix = allLetterPairs[letterIdx] + numericSuffixes[numIdx];
-            const fullNumber = prefix + suffix;
+        async function generateUniqueNumbers(prefix, quantity, existingSet) {
+            const generated = [];
+            const batchSet = new Set();
+            let attempts = 0;
+            const maxAttempts = quantity * 100;
             
-            // Check if this full number already exists globally or in current batch
-            if (!existingFullSet.has(fullNumber) && !attemptedSuffixes.has(fullNumber)) {
-                generatedFullNumbers.push(fullNumber);
-                attemptedSuffixes.add(fullNumber);
-                // Also add to the existing set for subsequent checks within this generation
-                existingFullSet.add(fullNumber);
-            }
-            attempts++;
-        }
-        
-        if (generatedFullNumbers.length < quantity) {
-            throw new Error(`Only ${generatedFullNumbers.length} unique numbers available for prefix "${prefix}". Try a different state/city code or reduce quantity.`);
-        }
-        
-        return generatedFullNumbers;
-    }
-
-    // --------------------------------------------------------------
-    // UPDATE REMAINING COUNT DISPLAY
-    // --------------------------------------------------------------
-    async function updateRemainingCount(prefix, existingSet) {
-        if (!prefix) return;
-        // Count how many numbers are already used for this prefix
-        let usedForThisPrefix = 0;
-        for (let fullNum of existingSet) {
-            if (fullNum.startsWith(prefix)) usedForThisPrefix++;
-        }
-        const remainingForPrefix = TOTAL_POSSIBLE - usedForThisPrefix;
-        remainingBadge.innerText = `${remainingForPrefix.toLocaleString()} available for "${prefix}"`;
-        if (remainingForPrefix <= 0) {
-            remainingBadge.style.color = "#bc4742";
-            remainingBadge.style.fontWeight = "bold";
-        } else {
-            remainingBadge.style.color = "#1f6e8c";
-        }
-        return remainingForPrefix;
-    }
-
-    // --------------------------------------------------------------
-    // MAIN GENERATION FUNCTION (with global check & save)
-    // --------------------------------------------------------------
-    async function generateVehicleNumbers() {
-        if (isGenerating) {
-            statusSpan.innerHTML = "⏳ Already generating, please wait...";
-            return;
-        }
-        isGenerating = true;
-        generateBtn.disabled = true;
-        exportBtn.disabled = true;
-        
-        try {
-            // 1. Get prefix and quantity
-            let rawPrefix = prefixInput.value.trim();
-            if (!rawPrefix) throw new Error("State/City code cannot be empty.");
-            if (/[^a-zA-Z0-9_-]/.test(rawPrefix)) throw new Error("Invalid characters in state/city code.");
-            const quantity = parseInt(quantityInput.value);
-            if (isNaN(quantity) || quantity < 1) throw new Error("Quantity must be a positive integer.");
-            if (quantity > 2000) throw new Error("Max 2000 per request (to maintain performance).");
-            
-            // 2. Fetch latest global database (full numbers)
-            statusSpan.innerHTML = '<span class="loader"></span> Fetching global database...';
-            const globalFullSet = await fetchGlobalDatabase();
-            
-            // 3. Check remaining for this prefix
-            const remaining = await updateRemainingCount(rawPrefix, globalFullSet);
-            if (remaining < quantity) {
-                throw new Error(`Only ${remaining} unique numbers available for prefix "${rawPrefix}". Try a different state code or reduce quantity.`);
+            while (generated.length < quantity && attempts < maxAttempts) {
+                const letters = letterPairs[Math.floor(Math.random() * letterPairs.length)];
+                const numbers = numericParts[Math.floor(Math.random() * numericParts.length)];
+                const fullNumber = prefix + letters + numbers;
+                
+                if (!existingSet.has(fullNumber) && !batchSet.has(fullNumber)) {
+                    generated.push(fullNumber);
+                    batchSet.add(fullNumber);
+                }
+                attempts++;
             }
             
-            // 4. Generate unique numbers that don't exist globally
-            statusSpan.innerHTML = `<span class="loader"></span> Generating ${quantity} globally unique numbers...`;
-            const newNumbers = await generateUniqueSuffixes(rawPrefix, quantity, globalFullSet);
-            
-            // 5. Save to database (append to Google Sheet)
-            statusSpan.innerHTML = `<span class="loader"></span> Saving to global database...`;
-            const saveSuccess = await saveNewNumbersToDatabase(newNumbers);
-            
-            if (saveSuccess) {
-                statusSpan.innerHTML = `✅ Success! Generated & saved ${newNumbers.length.toLocaleString()} globally unique vehicle numbers.`;
-            } else {
-                statusSpan.innerHTML = `⚠️ Generated ${newNumbers.length} numbers but database save failed. They may appear again later.`;
+            if (generated.length < quantity) {
+                throw new Error(`Only ${generated.length} unique numbers found. Try different prefix or fewer quantity.`);
             }
             
-            // 6. Update display & export button
-            currentGeneratedArray = newNumbers;
-            lastPrefixUsed = rawPrefix;
-            displayResults(currentGeneratedArray);
-            exportBtn.disabled = false;
+            return generated;
+        }
+        
+        async function generateNumbers() {
+            generateBtn.disabled = true;
+            generateBtn.textContent = '⏳ GENERATING...';
+            statusText.innerHTML = '<span class="loader"></span> Working...';
+            errorPanel.innerHTML = '';
             
-            // Refresh remaining count after adding new numbers
-            await updateRemainingCount(rawPrefix, globalFullSet);
-            
-        } catch (err) {
-            console.error(err);
-            statusSpan.innerHTML = `❌ Error: ${err.message}`;
-            currentGeneratedArray = [];
-            displayResults([]);
-            exportBtn.disabled = true;
-        } finally {
-            isGenerating = false;
-            generateBtn.disabled = false;
+            try {
+                let prefix = prefixInput.value.trim().toUpperCase();
+                if (!prefix) throw new Error('State/City code cannot be empty');
+                if (!/^[A-Z0-9_-]+$/.test(prefix)) throw new Error('Use only letters, numbers, hyphens, underscores');
+                
+                let quantity = parseInt(quantityInput.value);
+                if (isNaN(quantity) || quantity < 1) throw new Error('Quantity must be at least 1');
+                if (quantity > 1500) throw new Error('Maximum 1500 per batch');
+                
+                statusText.innerHTML = '<span class="loader"></span> Checking availability...';
+                const remaining = await updateRemainingCount();
+                if (remaining < quantity) {
+                    throw new Error(`Only ${remaining} slots left for "${prefix}". Try a different code.`);
+                }
+                
+                statusText.innerHTML = '<span class="loader"></span> Fetching existing numbers from database...';
+                const existingSet = await getAllExistingNumbers();
+                
+                statusText.innerHTML = `<span class="loader"></span> Generating ${quantity} unique numbers...`;
+                const newNumbers = await generateUniqueNumbers(prefix, quantity, existingSet);
+                
+                statusText.innerHTML = '<span class="loader"></span> Saving to database...';
+                await saveNumbers(newNumbers);
+                
+                currentNumbers = newNumbers;
+                
+                resultContainer.innerHTML = '';
+                for (let num of currentNumbers) {
+                    const div = document.createElement('div');
+                    div.className = 'line-item';
+                    div.textContent = num;
+                    resultContainer.appendChild(div);
+                }
+                
+                exportBtn.disabled = false;
+                statusText.innerHTML = `✅ Success! Generated ${currentNumbers.length} globally unique numbers.`;
+                await updateRemainingCount();
+                
+            } catch (err) {
+                console.error('Generation error:', err);
+                statusText.innerHTML = '❌ Generation failed';
+                showError(err.message);
+            } finally {
+                generateBtn.disabled = false;
+                generateBtn.textContent = '🚀 GENERATE UNIQUE VEHICLE NUMBERS';
+            }
         }
-    }
-    
-    // Display results in the result container
-    function displayResults(dataArray) {
-        resultContainer.innerHTML = "";
-        if (!dataArray || dataArray.length === 0) {
-            resultContainer.innerHTML = '<div class="empty-message">No numbers generated yet.</div>';
-            return;
+        
+        function exportToTxt() {
+            if (!currentNumbers.length) {
+                showError('No numbers to export');
+                return;
+            }
+            const content = currentNumbers.join('\n');
+            const blob = new Blob([content], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.download = `vehicle_numbers_${Date.now()}.txt`;
+            a.href = url;
+            a.click();
+            URL.revokeObjectURL(url);
+            statusText.innerHTML = `📁 Exported ${currentNumbers.length} numbers to TXT`;
         }
-        for (let item of dataArray) {
-            const div = document.createElement('div');
-            div.className = 'line-item';
-            div.textContent = item;
-            resultContainer.appendChild(div);
+        
+        async function testConnection() {
+            try {
+                statusText.innerHTML = '<span class="loader"></span> Testing connection...';
+                
+                const { data, error } = await supabaseClient
+                    .from('vehicle_numbers')
+                    .select('*', { count: 'exact', head: true });
+                
+                if (error) {
+                    console.error('Connection error:', error);
+                    if (error.message && error.message.includes('does not exist')) {
+                        statusText.innerHTML = '❌ Table missing. Run SQL setup first.';
+                        showError('Table "vehicle_numbers" does not exist. Please run the CREATE TABLE SQL in Supabase.');
+                    } else {
+                        statusText.innerHTML = '❌ Connection failed';
+                        showError('Supabase error: ' + error.message);
+                    }
+                    generateBtn.disabled = true;
+                } else {
+                    statusText.innerHTML = '✅ Connected to Supabase';
+                    generateBtn.disabled = false;
+                    await updateRemainingCount();
+                }
+            } catch (err) {
+                console.error('Connection test error:', err);
+                statusText.innerHTML = '❌ Connection error';
+                showError('Cannot connect: ' + err.message);
+                generateBtn.disabled = true;
+            }
         }
-    }
-    
-    // Export to .txt file
-    function exportToTxt() {
-        if (!currentGeneratedArray.length) {
-            statusSpan.innerHTML = "⚠️ No numbers to export.";
-            return;
-        }
-        const content = currentGeneratedArray.join('\n');
-        const blob = new Blob([content], { type: 'text/plain' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.download = `vehicle_numbers_${lastPrefixUsed || 'export'}_${Date.now()}.txt`;
-        a.href = url;
-        a.click();
-        URL.revokeObjectURL(url);
-        statusSpan.innerHTML = `📁 Exported ${currentGeneratedArray.length} numbers.`;
-    }
-    
-    // Initial load: check DB and show remaining
-    async function initRemainingDisplay() {
-        try {
-            const prefix = prefixInput.value.trim() || "UP12";
-            const globalSet = await fetchGlobalDatabase();
-            await updateRemainingCount(prefix, globalSet);
-        } catch(e) { console.warn(e); }
-    }
-    
-    // Event listeners
-    generateBtn.addEventListener('click', generateVehicleNumbers);
-    exportBtn.addEventListener('click', exportToTxt);
-    prefixInput.addEventListener('change', () => {
-        if (lastPrefixUsed !== prefixInput.value.trim()) {
-            initRemainingDisplay();
-        }
-    });
-    quantityInput.addEventListener('change', () => {});
-    
-    // Start: fetch initial remaining count
-    initRemainingDisplay();
+        
+        // Event listeners
+        generateBtn.addEventListener('click', generateNumbers);
+        exportBtn.addEventListener('click', exportToTxt);
+        prefixInput.addEventListener('change', updateRemainingCount);
+        
+        // Start
+        testConnection();
+    })();
 </script>
 </body>
 </html>
